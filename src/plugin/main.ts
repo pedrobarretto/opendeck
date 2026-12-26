@@ -17,6 +17,9 @@ const log = createLog(logs)
 process.on('uncaughtException', (error) => log(`uncaught: ${error.stack ?? error.message}`))
 process.on('unhandledRejection', (reason) => log(`unhandled: ${reason instanceof Error ? reason.stack : 'unknown'}`))
 
+/** macOS hands an orphan to another parent. */
+const startedBy = process.ppid
+
 const args = parseArgs(process.argv.slice(2))
 if (!args.success) {
   console.error('OpenDeck is started by the deck app. For a local run use `opendeck dev`.')
@@ -69,5 +72,6 @@ link = connectHost({
   onMessage: runtime.handle,
   onDrop: runtime.forgetKeys,
   onGone: quit,
+  hostRuns: () => process.ppid === startedBy,
   log,
 })

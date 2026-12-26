@@ -35,3 +35,21 @@ test('registers, reconnects after a drop, and gives up when the host is gone', a
   await host.close()
   await isGone
 })
+
+test('an orphan does not join the app that was started after its own', async (t) => {
+  const host = await createSimHost()
+  t.after(() => host.close())
+  let running = true
+  let gone = () => {}
+  const isGone = new Promise<void>((resolve) => (gone = resolve))
+  const first = host.next((command) => command.event === 'registerPlugin')
+  connectHost({
+    port: host.port, uuid: 'plugin', registerEvent: 'registerPlugin', hostRuns: () => running,
+    onOpen: () => {}, onMessage: () => {}, onDrop: () => {}, onGone: gone, log: () => {}, retryMs: [20, 20],
+  })
+  await first
+  running = false
+  host.drop()
+  await isGone
+  assert.equal(host.received.filter((command) => command.event === 'registerPlugin').length, 1)
+})

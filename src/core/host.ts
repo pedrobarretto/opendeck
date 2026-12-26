@@ -61,6 +61,8 @@ export const connectHost = (options: {
   onDrop: () => void
   onGone: () => void
   log: (message: string) => void
+  /** Whether the app that started us still runs. After a restart it listens on the same port, and has started a plugin of its own. */
+  hostRuns?: () => boolean
   retryMs?: number[]
 }): HostLink => {
   const retries = options.retryMs ?? [250, 500, 1000, 2000, 4000]
@@ -69,7 +71,14 @@ export const connectHost = (options: {
   let retry: NodeJS.Timeout | undefined
   let socket: WebSocket
 
+  const giveUp = () => {
+    closed = true
+    options.log('host is gone')
+    options.onGone()
+  }
+
   const open = () => {
+    if (options.hostRuns?.() === false) return giveUp()
     socket = new WebSocket(`ws://127.0.0.1:${options.port}`)
     socket.on('open', () => {
       attempt = 0
@@ -85,11 +94,7 @@ export const connectHost = (options: {
       if (closed) return
       options.onDrop()
       const wait = retries[attempt++]
-      if (wait === undefined) {
-        options.log('host is gone')
-        options.onGone()
-        return
-      }
+      if (wait === undefined) return giveUp()
       retry = setTimeout(open, wait)
     })
   }
