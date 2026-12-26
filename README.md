@@ -23,7 +23,7 @@ You need macOS 13 or later, the fifine Control Deck app, Node.js 22.18 or later,
 pnpm, and the Xcode command line tools for the calendar and note helper.
 
 ```sh
-git clone <the URL of this repository>
+git clone https://github.com/pedrobarretto/opendeck.git
 cd opendeck
 pnpm install
 pnpm opendeck preview --demo      # draws deck-preview.png with made-up data

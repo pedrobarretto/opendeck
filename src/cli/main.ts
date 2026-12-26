@@ -287,7 +287,7 @@ const commands: Record<string, () => void | Promise<void>> = {
       { name: 'Deck app', ok: version !== undefined, detail: version ?? 'fifine Control Deck is not in /Applications' },
       { name: 'Deck app Node', ok: node?.startsWith('v20.') ?? false, detail: node ?? 'not found' },
       { name: 'Plugin built', ok: existsSync(built), detail: existsSync(built) ? 'dist' : 'run `pnpm build`' },
-      { name: 'Plugin installed', ok: existsSync(join(values['plugins-dir'], PLUGIN_FOLDER)), detail: 'run `opendeck install` when you are ready' },
+      { name: 'Plugin installed', ok: existsSync(join(values['plugins-dir'], PLUGIN_FOLDER)), detail: existsSync(join(values['plugins-dir'], PLUGIN_FOLDER)) ? 'in the deck app' : 'run `opendeck install` when you are ready' },
       { name: 'Native helper', ok: existsSync(join(built, 'plugin', HELPER_APP)), detail: 'needed for calendar and the note panel' },
       { name: 'Private folder', ok: mode === 0o700, detail: mode === undefined ? 'run `opendeck init`' : `mode ${mode.toString(8)}` },
       { name: 'Config', ok: problems.length === 0, detail: problems[0] ?? 'valid' },

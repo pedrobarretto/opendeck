@@ -124,7 +124,8 @@ export const quota = defineWidget({
     const reset = window?.resetsAt == null ? undefined : duration(window.resetsAt - now)
     return { label: `${selected.provider} ${word}`, icon: 'quota', ...percent(window, o.show),
       tone: left <= 5 ? 'bad' : left <= 20 ? 'warn' : left === Infinity ? 'neutral' : 'good',
-      badge: selected.number === undefined ? undefined : '#' + selected.number,
+      // A key that is set to one account by its id has no need for a number, and usually a name of its own.
+      badge: selected.number === undefined || selected.key === o.account ? undefined : '#' + selected.number,
       detail: reading.state === 'stale' ? clockTime(reading.at)
         : [window?.name ?? (o.window === 'tightest' ? undefined : o.window), reset].filter(Boolean).join(' · ') || 'no limits',
       notice: reading.state === 'stale' ? 'stale' : undefined }

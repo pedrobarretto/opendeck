@@ -41,6 +41,8 @@ test('account selection, reset time, switching by stable key and disappearance',
   assert.equal(await view(), '31%')
   assert.equal(await view({ ...options, account: 1 }), '10%')
   assert.equal(await view({ ...options, account: 'codex@example2' }), '10%')
+  const badge = async (config: typeof options) => quota.view(await quota.load(config, io), { options: config, now }).badge
+  assert.deepEqual([await badge(options), await badge({ ...options, account: 'codex@example2' })], ['#1', undefined])
   const keys = quota.page?.(reading, { options, now })
   assert.equal(keys?.length, 3)
   assert.equal(keys?.[1]?.view.detail, 'weekly · 12m')

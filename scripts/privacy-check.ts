@@ -69,8 +69,13 @@ const main = () => {
     .filter((file) => existsSync(file) && statSync(file).isFile())
     .map((file) => ({ name: relative(root, file), bytes: readFileSync(file) }))
 
+  // The address of this repository names its owner, and it is public anyway.
+  const remotes = git('config', '--default', '', '--get', 'remote.origin.url').toString('utf8').trim()
+  const own = /github\.com[:/]([\w.-]+\/[\w.-]+?)(?:\.git)?$/.exec(remotes)?.[1]
+  const withoutOwn = (bytes: Buffer) => (own && bytes.includes(`github.com/${own}`) ? Buffer.from(bytes.toString('utf8').replaceAll(`github.com/${own}`, '')) : bytes)
+
   const words = personalWords()
-  const findings = [...new Set([...staged, ...onDisk].flatMap((file) => scan(file, words)))]
+  const findings = [...new Set([...staged, ...onDisk].flatMap(({ name, bytes }) => scan({ name, bytes: withoutOwn(bytes) }, words)))]
   if (findings.length) {
     console.error(findings.join('\n'))
     process.exitCode = 1
