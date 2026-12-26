@@ -85,8 +85,9 @@ export const createRuntime = (options: {
   }
   bind()
 
+  /** Top left first. The host counts rows from the bottom. */
   const deviceKeys = (device: string) =>
-    [...keys.values()].filter((key) => key.device === device).sort((a, b) => a.row - b.row || a.column - b.column)
+    [...keys.values()].filter((key) => key.device === device).sort((a, b) => b.row - a.row || a.column - b.column)
 
   const slotContent = (id: string | undefined, now: number): Content => {
     if (id === undefined || id === '') return { view: { label: 'OpenDeck', icon: 'gear', notice: 'unconfigured', detail: 'Pick a slot' }, gestures: {} }

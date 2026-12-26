@@ -1,11 +1,10 @@
 import type { Config } from '../core/config.ts'
 import type { Effect, Gesture, Io, KeyView } from '../core/contracts.ts'
+import { COLUMNS, coordinatesOf, ROWS } from '../core/grid.ts'
 import type { HostCommand } from '../core/host.ts'
 import type { Instance, WidgetEntry } from '../core/instance.ts'
 import { createRuntime } from '../core/runtime.ts'
 
-export const COLUMNS = 5
-export const ROWS = 3
 const DEVICE = 'simulator'
 /** Longer than the runtime's guard against presses meant for the previous page. */
 const SETTLE_MS = 350
@@ -80,7 +79,7 @@ export const createSimDeck = (options: {
         event: 'willAppear',
         context: contextOf(index),
         device: DEVICE,
-        payload: { settings: { slot: key.slot }, coordinates: { column: index % COLUMNS, row: Math.floor(index / COLUMNS) } },
+        payload: { settings: { slot: key.slot }, coordinates: coordinatesOf(index) },
       })
     })
   appear()

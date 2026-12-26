@@ -311,3 +311,11 @@ test('a page closes when the deck app moves on to other keys, although they are 
   await flush()
   assert.equal(views.get('new')?.value, '7')
 })
+
+test('Back sits on the last key, and the host counts rows from the bottom', async () => {
+  const { views, runtime, tap } = setup({ a: number, b: number }, { keys: ['a'] })
+  runtime.handle({ event: 'willAppear', context: 'top', device: 'd', payload: { settings: { slot: 'b' }, coordinates: { column: 4, row: 2 } } })
+  await flush()
+  await tap('c0')
+  assert.deepEqual([views.get('top')?.value, views.get('c0')?.label], ['item 0', 'Back'])
+})

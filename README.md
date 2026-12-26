@@ -14,7 +14,7 @@ profiles stay as they are.
 
 > [!NOTE]
 > This is an early version. It was written for the FIFINE Control Deck D6 Pro
-> and checked against the deck app's own Node runtime and a simulated host.
+> and runs in its deck app 2.10 with a deck connected.
 > [Status](#status) says exactly what has and has not been tried on real hardware.
 
 ## Quick start
@@ -94,13 +94,13 @@ Code both load.
 
 | Area | Checked | Not checked yet |
 | --- | --- | --- |
-| Plugin protocol, gestures, pages, reload, reconnect | Tests with a simulated host, and the packaged plugin on the deck app's Node 20 | In the deck app, on a physical deck |
+| Plugin protocol, gestures, pages, reload, reconnect | Tests with a simulated host. In the deck app: loading, drawing, restarting | Presses on a physical deck |
 | Drawing | By eye at 72, 144 and 256 px | Legibility on the physical key |
 | Agents and usage | Real local sources, read-only | |
 | Toggl Track | Tests with a fake server | A real account |
 | Note panel | Opened, saved, cancelled and reopened on a Mac | Dictation into it |
 | Calendar, meeting keys | Tests with a simulated helper, see [docs/meetings.md](docs/meetings.md) | Needs your permission and a real meeting |
-| Staged profile | Structure compared with a profile made by the app | Importing it in the app |
+| Staged profile | Shown and used by the deck app after a copy into its profiles | The app's own import dialog |
 
 Known limits: macOS only, Latin script only, one deck layout (5×3) in previews, and
 the deck app has to be restarted after the plugin itself changes.

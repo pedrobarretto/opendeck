@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { chmodSync, cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Config } from '../core/config.ts'
+import { coordinatesOf } from '../core/grid.ts'
 import { SLOT_ACTION } from '../core/ids.ts'
-import { COLUMNS } from '../sim/deck.ts'
 import { readProfile } from './deck-app.ts'
 
 const slotAction = (slot: string) => ({
@@ -22,9 +22,10 @@ const slotAction = (slot: string) => ({
  */
 export const stageProfile = (options: { source: string; outDir: string; config: Config; name: string }) => {
   const source = readProfile(options.source)
-  const slots = (options.config.deck ?? []).flatMap((key, index) =>
-    key && 'slot' in key ? [{ slot: key.slot, at: `${index % COLUMNS},${Math.floor(index / COLUMNS)}` }] : [],
-  )
+  const slots = (options.config.deck ?? []).flatMap((key, index) => {
+    const { column, row } = coordinatesOf(index)
+    return key && 'slot' in key ? [{ slot: key.slot, at: `${column},${row}` }] : []
+  })
   if (slots.length === 0) throw new Error('The config has no "deck" with slots, so there is nothing to place.')
 
   const file = `${randomUUID().toUpperCase()}.sdProfile`

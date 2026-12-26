@@ -21,7 +21,8 @@ test('staging replaces only the named keys of a copy', (t) => {
   mkdirSync(join(source, 'Images'), { recursive: true })
   writeFileSync(join(source, 'Images', 'Mail.png'), 'pixels')
   const manifest = JSON.stringify({
-    Actions: { '0,0': native('Mail'), '1,0': native('Music'), '4,2': native('Chat') },
+    // The app counts rows from the bottom, so row 2 is the top one.
+    Actions: { '0,2': native('Mail'), '1,2': native('Music'), '4,0': native('Chat') },
     AppIdentifier: 'com.example.app', DeviceModel: 'model', DeviceUUID: 'D6-Pro', Name: 'Everyday',
     Pages: { Current: `${id}.sdProfile`, Pages: [`${id}.sdProfile`] }, Version: '1.0',
   })
@@ -33,11 +34,11 @@ test('staging replaces only the named keys of a copy', (t) => {
   const staged = stageProfile({ source, outDir, config: parsed.config, name: 'OpenDeck' })
 
   const copy = JSON.parse(readFileSync(join(staged.dir, 'manifest.json'), 'utf8'))
-  assert.deepEqual(copy.Actions['0,0'], native('Mail'))
-  assert.deepEqual(copy.Actions['4,2'], native('Chat'))
-  assert.equal(copy.Actions['1,0'].UUID, SLOT_ACTION)
+  assert.deepEqual(copy.Actions['0,2'], native('Mail'))
+  assert.deepEqual(copy.Actions['4,0'], native('Chat'))
+  assert.equal(copy.Actions['1,2'].UUID, SLOT_ACTION)
   assert.deepEqual(copy.Actions['0,1'].Settings, { slot: 'a' })
-  assert.deepEqual([staged.replaced, staged.kept], [['1,0'], 2])
+  assert.deepEqual([staged.replaced, staged.kept], [['1,2'], 2])
   assert.equal(copy.Name, 'OpenDeck')
   assert.equal(copy.AppIdentifier, undefined, 'the copy never switches itself on')
   assert.ok(staged.dir.endsWith(copy.Pages.Current) && !copy.Pages.Current.includes(id))

@@ -43,7 +43,7 @@ const configSchema = z.strictObject({
   /** A detail page returns home after this long without a press. */
   idleSeconds: z.number().int().min(5).max(3600).default(45),
   slots: z.record(z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'Use lowercase letters, digits and dashes.'), z.unknown()).default({}),
-  /** 15 keys, row by row. Used by preview and by `opendeck profile`; the host app keeps the real layout. */
+  /** 15 keys, row by row from the top left. Used by preview and by `opendeck profile`; the host app keeps the real layout. */
   deck: z.array(deckKeySchema).max(15).optional(),
 })
 

@@ -50,7 +50,7 @@ export const renderSvg = (svg: string, width: number): Uint8Array => {
 
 export const renderKey = (view: KeyView, { size = unit }: { size?: number } = {}) => renderSvg(keySvg(view), size)
 
-/** A whole 5×3 deck, row by row. `size` is the width of one key in pixels. */
+/** A whole 5×3 deck, row by row from the top. `size` is the width of one key in pixels. */
 export const renderDeck = (keys: DeckKey[], { size = unit }: { size?: number } = {}) => {
   if (keys.length > deckColumns * 3) throw new Error(`A deck has 15 keys, got ${keys.length}.`)
   return renderSvg(deckSvg(keys), Math.round(deckWidth * size / unit))
