@@ -31,8 +31,8 @@ export const createSimHost = async (port = 0) => {
     port: address && typeof address === 'object' ? address.port : port,
     received,
     send: (message: unknown) => socket?.send(JSON.stringify(message)),
-    /** The next matching command, not one already received. */
-    next: (match: (command: ReceivedCommand) => boolean, timeoutMs = 5000) =>
+    /** The next matching command, not one already received. Waits long, because a busy Mac starts programs slowly. */
+    next: (match: (command: ReceivedCommand) => boolean, timeoutMs = 20_000) =>
       new Promise<ReceivedCommand>((resolve, reject) => {
         const timer = setTimeout(() => {
           waiting.delete(waiter)

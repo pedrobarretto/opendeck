@@ -161,7 +161,7 @@ test('page keys', () => {
 let dir = ''
 before(async () => {
   dir = await mkdtemp(join(tmpdir(), 'opendeck-note-'))
-  await buildHelper(dir)
+  await buildHelper(dir, [process.arch === 'arm64' ? 'arm64' : 'x86_64'])
 }, { timeout: 180_000 })
 after(() => rm(dir, { recursive: true, force: true }))
 

@@ -79,8 +79,10 @@ test('the built plugin installs, draws, navigates, reloads its config and exits 
   appear('a', 'one', 0)
   appear('b', 'two', 1)
   const home2 = png(await second)
-  // Wait until the external program has answered.
-  await image('a')
+  // The external program has answered when its key no longer looks as it did at first. This looks at
+  // everything received, because on a busy Mac the answer can arrive together with the other key's image.
+  const looksOfA = () => new Set(host.received.filter((command) => command.event === 'setImage' && command.context === 'a').map(png)).size
+  while (looksOfA() < 2) await image('a')
 
   const paged = image('b')
   press('a')

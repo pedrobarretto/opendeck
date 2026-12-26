@@ -8,10 +8,10 @@ import { promisify } from 'node:util'
 const run = promisify(execFile)
 const source = fileURLToPath(new URL('../helper/', import.meta.url))
 const name = 'OpenDeck Helper'
-const architectures = ['arm64', 'x86_64']
+const universal = ['arm64', 'x86_64']
 
 /** Builds `OpenDeck Helper.app` into `outDir` and resolves to its path. Needs the Xcode command line tools. */
-export const buildHelper = async (outDir: string) => {
+export const buildHelper = async (outDir: string, architectures = universal) => {
   const app = join(outDir, `${name}.app`)
   const binary = join(app, 'Contents/MacOS', name)
   const files = (await readdir(join(source, 'Sources'))).filter((file) => file.endsWith('.swift')).sort()
