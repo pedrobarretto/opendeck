@@ -87,6 +87,7 @@ test('a damaged history is set aside and the number still shows', async (t) => {
   const dir = join(io.dataDir, 'metrics')
   const [file = ''] = await readdir(dir)
   await writeFile(join(dir, file), '')
-  assert.equal((await metric.load(options, io)).state, 'ready')
+  const readings = await Promise.all([metric.load(options, io), metric.load({ ...options, history: 2 }, io)])
+  assert.deepEqual(readings.map(({ state }) => state), ['ready', 'ready'])
   assert.deepEqual((await readdir(dir)).sort(), [file, file + '.damaged'])
 })

@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { appendFile, mkdir, mkdtemp, readdir, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { setTimeout as wait } from 'node:timers/promises'
 import type { Io } from '../../src/core/contracts.ts'
 import { entry } from '../../src/core/instance.ts'
 import { boundaries } from '../../src/widgets/time/sessions.ts'
@@ -64,7 +65,7 @@ test('exclusive starts, restart, stale lock, torn suffix, private exports and no
 })
 
 const options = toggl.options.parse({ workspaceId: 1, favorites: [{ label: 'Project A' }] })
-const active = {
+const active: { workspace_id: number; id: number; start: string; duration: number; description: string; project_id?: number } = {
   workspace_id: 1,
   id: 2,
   start: new Date(now - 2 * hour).toISOString(),
@@ -158,6 +159,37 @@ test('Toggl: a used-up personal quota still lets a known timer stop, but starts 
   assert.equal(count(), 'PATCH')
   assert.ok(state.entries.every((e) => e.duration >= 0))
   await assert.rejects(toggleToggl(scope), /quota/)
+})
+
+test('Toggl: with an unreadable state, a toggle never ends the timer of another project', async () => {
+  const { state, fake, count } = account([{ ...active, id: 3, project_id: 8 }, { ...active, duration: 60, project_id: 9 }])
+  const mine = { ...options, projectId: 9 }
+  await toggl.load(mine, fake)
+  state.fail = new Response('', { status: 402, headers: { 'X-Toggl-Quota-Resets-In': '600' } })
+  count()
+  await assert.rejects(async () => toggleToggl({ options: mine, io: fake, reading: { state: 'loading' } }), /quota/)
+  assert.equal(count(), 'GET')
+})
+
+test('Toggl: a slow poll cannot bring a stopped timer back', async () => {
+  const { fake } = account([active])
+  await toggl.load(options, fake)
+  const { fetch } = fake
+  let poll: Promise<unknown> | undefined
+  fake.fetch = async (url, init) => {
+    if (init?.method === 'PATCH') {
+      // Another slot asks while the stop is under way, and its answer from before the stop comes last.
+      poll = toggl.load(options, fake)
+      await wait(20)
+      return fetch(url, init)
+    }
+    const reply = await fetch(url, init)
+    if (poll) await wait(60)
+    return reply
+  }
+  await stopToggl({ options, io: fake, reading: { state: 'loading' } })
+  await poll
+  assert.equal(toggl.view(await toggl.load(options, fake), { options, now }).live, undefined)
 })
 
 test('Toggl: a lost reply is never shown as the old state', async () => {

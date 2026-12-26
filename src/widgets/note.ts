@@ -112,7 +112,10 @@ export const openNote = async (options: NoteOptions, io: Io, timeoutMs = 5000) =
     '--into', join(state.into, fillPattern(options.file, io.now())),
     '--heading', fillPattern(options.heading, io.now(), options.label),
   ])
-  if (!(await until(async () => (await openDraft(state)) && true, timeoutMs))) throw new Error('The note panel did not open')
+  const opened = await until(() => openDraft(state), timeoutMs)
+  if (opened === undefined) throw new Error('The note panel did not open')
+  // Two decks can ask at the same moment, and only one panel opens.
+  if (opened !== state.draft) throw new Error('Another note is still open')
 }
 
 const problems: Record<string, string> = {

@@ -9,6 +9,7 @@ import {
   type Reading,
   type WidgetScope,
 } from '../../core/contracts.ts'
+import { createLine } from '../../core/line.ts'
 import { clockTime, noticeDetail } from '../notice.ts'
 import { elapsed, hoursMinutes, totals } from './sessions.ts'
 
@@ -44,7 +45,7 @@ type Entry = z.output<typeof entry>
 type Value = { current?: Entry; last?: Entry; history: Entry[]; today: number; week: number }
 /** Toggl counts personal requests (`me/`) and workspace requests separately, so one can be used up alone. */
 type Quota = 'me' | 'workspaces'
-type Cache = { entries: Entry[]; at: number; loading?: Promise<void> | undefined; retryAt: Record<Quota, number>; workspace?: number }
+type Cache = { entries: Entry[]; at: number; retryAt: Record<Quota, number>; workspace?: number; inLine: ReturnType<typeof createLine> }
 const caches = new WeakMap<Io, Map<string, Cache>>()
 const hour = 3600000
 /** A poll that comes slightly early must not see its own last answer as fresh. */
@@ -56,7 +57,7 @@ function client(io: Io, token: string) {
   const accounts = caches.get(io) ?? new Map<string, Cache>()
   caches.set(io, accounts)
   const key = createHash('sha256').update(token).digest('hex')
-  const cache: Cache = accounts.get(key) ?? { entries: [], at: -Infinity, retryAt: { me: 0, workspaces: 0 } }
+  const cache: Cache = accounts.get(key) ?? { entries: [], at: -Infinity, retryAt: { me: 0, workspaces: 0 }, inLine: createLine() }
   accounts.set(key, cache)
   const request = async (path: string, method = 'GET', body?: object): Promise<unknown> => {
     const quota: Quota = path.startsWith('me') ? 'me' : 'workspaces'
@@ -105,12 +106,7 @@ function client(io: Io, token: string) {
   }
   /** Every slot of one account shares this list, because Toggl allows only 30 of these requests an hour. */
   async function entries(maxAgeMs: number) {
-    if (io.now() - cache.at >= maxAgeMs) {
-      cache.loading ??= fetchEntries().finally(() => {
-        cache.loading = undefined
-      })
-      await cache.loading
-    }
+    if (io.now() - cache.at >= maxAgeMs) await fetchEntries()
     return cache.entries
   }
   /** Applies the reply to the shared list, so an action needs no second request to show its result. */
@@ -154,10 +150,12 @@ async function load(o: Options, io: Io): Promise<Reading<Value>> {
   if (!token) return { state: 'unconfigured', hint: 'opendeck secret set ' + o.secret }
   const api = client(io, token)
   try {
-    const mine = (await api.entries(o.everySeconds * 1000 - SLACK_MS)).filter((e) => matches(o, e))
+    // In line with actions, so an answer from before a stop cannot arrive after it and bring the timer back.
+    const { entries, at } = await api.cache.inLine(async () => ({ entries: await api.entries(o.everySeconds * 1000 - SLACK_MS), at: api.cache.at }))
+    const mine = entries.filter((e) => matches(o, e))
     const current = mine.find(isRunning)
     const history = mine.filter((e) => !isRunning(e))
-    return { state: 'ready', at: api.cache.at, value: { current, history, last: history[0], ...sums(history, current, io.now()) } }
+    return { state: 'ready', at, value: { current, history, last: history[0], ...sums(history, current, io.now()) } }
   } catch (error) {
     if (error instanceof Error && error.message === denied) return { state: 'denied', hint: denied }
     throw error
@@ -173,47 +171,49 @@ const act =
     })
     if (!token) throw failure('opendeck secret set ' + o.secret)
     const api = client(io, token)
-    // Another client may have changed the timer since the last poll.
-    const entries = await api.entries(0).catch((error: unknown) => {
-      // Stopping a known entry is safe even when the current state cannot be read.
-      if (action === 'start' || action === 'resume' || !api.cache.entries.some(isRunning)) throw error
-      return api.cache.entries
-    })
-    const running = entries.find(isRunning)
-    if (action === 'stop' || action === 'toggle') {
-      if (running && matches(o, running)) {
-        await api.write(`workspaces/${running.workspace_id}/time_entries/${running.id}/stop`, 'PATCH')
-        return
+    return api.cache.inLine(async () => {
+      // Another client may have changed the timer since the last poll.
+      const entries = await api.entries(0).catch((error: unknown) => {
+        // Stopping a known entry is safe even when the current state cannot be read.
+        if (action === 'start' || action === 'resume' || !api.cache.entries.some((e) => isRunning(e) && matches(o, e))) throw error
+        return api.cache.entries
+      })
+      const running = entries.find(isRunning)
+      if (action === 'stop' || action === 'toggle') {
+        if (running && matches(o, running)) {
+          await api.write(`workspaces/${running.workspace_id}/time_entries/${running.id}/stop`, 'PATCH')
+          return
+        }
+        if (action === 'stop') return
       }
-      if (action === 'stop') return
-    }
-    const item = action === 'start' && input && /^\d+$/.test(input) ? o.favorites[Number(input)] : undefined
-    if (action === 'start' && !item) throw failure('Unknown favorite')
-    const last = item ? undefined : entries.find((e) => !isRunning(e) && matches(o, e))
-    if (!item && !last) throw failure('No recent entry')
-    const workspace_id = o.workspaceId ?? last?.workspace_id ?? (await api.workspace())
-    const project_id = item?.projectId ?? last?.project_id ?? o.projectId ?? null
-    const description = item?.description ?? item?.label ?? last?.description ?? ''
-    const tags = item?.tags ?? last?.tags ?? []
-    const billable = item?.billable ?? last?.billable
-    if (
-      running &&
-      running.workspace_id === workspace_id &&
-      (running.project_id ?? null) === project_id &&
-      (running.description ?? '') === description &&
-      (billable === undefined || running.billable === billable) &&
-      JSON.stringify([...(running.tags ?? [])].sort()) === JSON.stringify([...tags].sort())
-    )
-      return
-    await api.write(`workspaces/${workspace_id}/time_entries`, 'POST', {
-      workspace_id,
-      project_id,
-      description,
-      tags,
-      billable,
-      created_with: 'OpenDeck',
-      duration: -1,
-      start: new Date(io.now()).toISOString(),
+      const item = action === 'start' && input && /^\d+$/.test(input) ? o.favorites[Number(input)] : undefined
+      if (action === 'start' && !item) throw failure('Unknown favorite')
+      const last = item ? undefined : entries.find((e) => !isRunning(e) && matches(o, e))
+      if (!item && !last) throw failure('No recent entry')
+      const workspace_id = o.workspaceId ?? last?.workspace_id ?? (await api.workspace())
+      const project_id = item?.projectId ?? last?.project_id ?? o.projectId ?? null
+      const description = item?.description ?? item?.label ?? last?.description ?? ''
+      const tags = item?.tags ?? last?.tags ?? []
+      const billable = item?.billable ?? last?.billable
+      if (
+        running &&
+        running.workspace_id === workspace_id &&
+        (running.project_id ?? null) === project_id &&
+        (running.description ?? '') === description &&
+        (billable === undefined || running.billable === billable) &&
+        JSON.stringify([...(running.tags ?? [])].sort()) === JSON.stringify([...tags].sort())
+      )
+        return
+      await api.write(`workspaces/${workspace_id}/time_entries`, 'POST', {
+        workspace_id,
+        project_id,
+        description,
+        tags,
+        billable,
+        created_with: 'OpenDeck',
+        duration: -1,
+        start: new Date(io.now()).toISOString(),
+      })
     })
   }
 

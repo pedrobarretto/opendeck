@@ -66,13 +66,19 @@ export const entry = <S extends z.ZodType, T>(widget: Widget<S, T>): WidgetEntry
     let failures = 0
     let running: Promise<void> | undefined
     let acting = false
+    /** Goes up when an action fails. A load that began before then may show the state from before the action. */
+    let epoch = 0
 
     const load = async () => {
+      const began = epoch
       try {
-        reading = await withTimeout(widget.load(options, io), LOAD_TIMEOUT_MS)
+        const loaded = await withTimeout(widget.load(options, io), LOAD_TIMEOUT_MS)
+        if (began !== epoch) return
+        reading = loaded
         failures = 0
         dueAt = io.now() + every
       } catch (error) {
+        if (began !== epoch) return
         const reason = messageOf(error)
         reading =
           reading.state === 'ready' || reading.state === 'stale'
@@ -112,6 +118,7 @@ export const entry = <S extends z.ZodType, T>(widget: Widget<S, T>): WidgetEntry
               // It may have worked although the reply was lost. Until the next load the old state is a guess.
               if (reading.state === 'ready') reading = { ...reading, state: 'stale', reason: 'Action failed' }
               dueAt = 0
+              epoch += 1
               throw error
             })
             // A load that began before the action would bring back the old state.

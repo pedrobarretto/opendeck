@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
 import { defineWidget, failure, iconNames, type Io, type Reading } from '../core/contracts.ts'
+import { createLine } from '../core/line.ts'
 import { clockTime, noticeDetail } from './notice.ts'
 
 /** The file always keeps this many, because keys that show less can share it. */
@@ -90,7 +91,10 @@ async function sample(o: Options, io: Io, headers: Headers) {
   return data
 }
 
-async function record(o: Options, io: Io, value: number | null, at: number) {
+/** Keys can share a file, so each change reads what the one before wrote. */
+const inLine = createLine()
+
+const record = (o: Options, io: Io, value: number | null, at: number) => inLine(async () => {
   const dir = join(io.dataDir, 'metrics')
   await mkdir(dir, { recursive: true, mode: 0o700 })
   const key = createHash('sha256')
@@ -123,7 +127,7 @@ async function record(o: Options, io: Io, value: number | null, at: number) {
   await writeFile(temp, JSON.stringify(history.slice(-MAX_POINTS)), { mode: 0o600, flag: 'wx' })
   await rename(temp, path)
   return history.slice(-o.history)
-}
+})
 
 async function load(o: Options, io: Io): Promise<Reading<Value>> {
   const headers = new Headers()

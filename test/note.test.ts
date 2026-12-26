@@ -105,6 +105,15 @@ test('a second open brings the panel forward, and another note does not borrow i
   await assert.rejects(closeNote('save', other, io), /not open/)
 })
 
+test('two notes opened at the same moment: the one without the panel is told', async (t) => {
+  const io = await fakeIo(t, async () => {
+    const state = noteState(options, io)
+    await writeFile(state.panel, state.draft)
+    return ''
+  })
+  await assert.rejects(openNote({ ...options, folder: join(io.dataDir, 'other') }, io), /Another note/)
+})
+
 test('a panel that is gone or silent is reported', async (t) => {
   const io = await fakeIo(t, async () => '')
   const state = noteState(options, io)
