@@ -4,11 +4,12 @@
 
 <h1 align="center">OpenDeck</h1>
 
-<p align="center">Turn your FIFINE or StreamDock keys into live widgets on macOS.</p>
+<p align="center">A CLI for AI agents to configure FIFINE and StreamDock control decks on macOS.</p>
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
-  <a href="docs/widgets.md">Widgets</a> ·
+  <a href="#commands">CLI commands</a> ·
+  <a href=".agents/skills/opendeck/SKILL.md">Agent skill</a> ·
   <a href="examples/config.json">Example config</a>
 </p>
 
@@ -16,13 +17,20 @@
   <img src="docs/deck.webp" width="840" alt="A 5×3 deck with nine shortcut keys and six live widgets for a meeting, coding agents, usage limits, notes, visitor counts and a timer.">
 </p>
 
-In this [demo layout](docs/preview.png), two coding agents are working and one
-is waiting for you. Tap **Agents** to see which task needs your input. The nine
-shortcut keys stay available while you browse the details.
+After setup, open this repo in Codex or Claude Code and describe what you
+want a key to do.
 
-OpenDeck runs as a plugin inside the official deck app. You or your coding
-agent can change the widgets in [one JSON file](examples/config.json) without
-opening the deck editor. Your existing profiles stay intact.
+> Make my project key open the README when I tap it and the issue tracker
+> when I hold it. Leave the other keys alone.
+
+Your agent edits [one JSON file](examples/config.json) and uses the CLI to
+inspect your OpenDeck keys, validate changes and preview the layout. The plugin
+runs inside the official deck app and picks up changes to existing OpenDeck
+keys automatically.
+
+You can also add [live widgets](docs/widgets.md) alongside your shortcuts.
+The [demo layout](docs/preview.png) shows coding agents, usage limits, a
+meeting countdown, quick notes, visitor counts and a timer.
 
 > [!NOTE]
 > This is an early version. It was written for the FIFINE Control Deck D6 Pro
