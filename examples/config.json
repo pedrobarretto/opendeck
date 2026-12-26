@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "slots": {
+    "meeting": { "widget": "meeting" },
+    "agents": { "widget": "ai-agents", "hold": { "do": "open", "target": "https://example.com/agents" } },
+    "quota": { "widget": "ai-quota", "options": { "provider": "claude" } },
+    "note": { "widget": "note", "label": "Quick note" },
+    "visitors": {
+      "widget": "metric",
+      "options": { "url": "https://api.example.com/stats", "path": "visitors.now", "label": "Visitors", "icon": "players", "everySeconds": 300 }
+    },
+    "clock": { "widget": "stopwatch", "options": { "clock": "project-a", "label": "Project A" } }
+  },
+  "deck": [
+    { "native": "Mail" }, { "native": "Browser" }, { "native": "Terminal" }, { "native": "Files" }, { "native": "Music" },
+    { "native": "Editor" }, { "native": "Chat" }, { "slot": "meeting" }, { "native": "Lights" }, { "native": "Screenshot" },
+    { "slot": "agents" }, { "slot": "quota" }, { "slot": "note" }, { "slot": "visitors" }, { "slot": "clock" }
+  ]
+}

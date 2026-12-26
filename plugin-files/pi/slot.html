@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>OpenDeck slot</title>
+  <style>
+    body { margin: 0; padding: 10px 12px; background: transparent; color: #d8d8d8; font: 12px/1.45 -apple-system, sans-serif; }
+    .row { display: flex; align-items: center; }
+    label { width: 80px; flex: none; color: #a0a0a0; }
+    select { flex: 1; min-width: 0; height: 26px; background: #3a3a3a; color: #f0f0f0; border: 0; border-radius: 4px; padding: 0 6px; font: inherit; }
+    p { margin: 8px 0 0 80px; color: #a0a0a0; }
+    code { color: #d8d8d8; }
+  </style>
+</head>
+<body>
+  <div class="row">
+    <label for="slot">Slot</label>
+    <select id="slot"><option value="">Waiting for OpenDeck…</option></select>
+  </div>
+  <p id="note" role="status"></p>
+  <script>
+    const select = document.getElementById('slot')
+    const note = document.getElementById('note')
+    let socket, uuid, action, settings = {}, slots
+
+    const send = (message) => socket.readyState === 1 && socket.send(JSON.stringify(message))
+
+    const show = () => {
+      if (!slots) return
+      const current = settings.slot || ''
+      const options = [new Option('Choose a slot', '')]
+      for (const { id, widget } of slots) options.push(new Option(`${id} (${widget})`, id))
+      if (current && !slots.some(({ id }) => id === current)) options.push(new Option(`${current} (not in config)`, current))
+      select.replaceChildren(...options)
+      select.value = current
+      note.textContent = slots.length ? 'Slots come from your config.json. Edit it and the keys update by themselves.' : 'No slots yet. Run "opendeck init", then edit config.json.'
+    }
+
+    select.addEventListener('change', () => {
+      settings = { ...settings, slot: select.value }
+      send({ event: 'setSettings', context: uuid, payload: settings })
+      send({ event: 'sendToPlugin', action, context: uuid, payload: { slot: settings.slot } })
+    })
+
+    // Called by the deck app (Stream Deck compatible property inspector API).
+    function connectElgatoStreamDeckSocket(port, id, registerEvent, _info, actionInfo) {
+      const info = JSON.parse(actionInfo || '{}')
+      uuid = id
+      action = info.action
+      settings = info.payload?.settings ?? {}
+      socket = new WebSocket(`ws://127.0.0.1:${port}`)
+      socket.onopen = () => {
+        send({ event: registerEvent, uuid })
+        send({ event: 'sendToPlugin', action, context: uuid, payload: { request: 'slots' } })
+      }
+      socket.onmessage = ({ data }) => {
+        const message = JSON.parse(data)
+        if (message.event === 'sendToPropertyInspector' && Array.isArray(message.payload?.slots)) slots = message.payload.slots
+        if (message.event === 'didReceiveSettings') settings = message.payload?.settings ?? settings
+        show()
+      }
+    }
+  </script>
+</body>
+</html>

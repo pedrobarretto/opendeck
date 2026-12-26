@@ -1,0 +1,26 @@
+{
+  "SDKVersion": 1,
+  "Author": "OpenDeck contributors",
+  "Name": "OpenDeck",
+  "Description": "Glanceable keys for agents, quotas, meetings, notes and timers, driven by one config file.",
+  "Version": "0.0.0",
+  "Icon": "images/plugin",
+  "Category": "OpenDeck",
+  "CategoryIcon": "images/category",
+  "CodePathMac": "plugin/index.mjs",
+  "Nodejs": { "Version": "20" },
+  "OS": [{ "Platform": "mac", "MinimumVersion": "13.0" }],
+  "Software": { "MinimumVersion": "2.9" },
+  "Actions": [
+    {
+      "UUID": "keys.opendeck.slots.slot",
+      "Name": "Slot",
+      "Tooltip": "Shows one slot of your OpenDeck config. Every OpenDeck key is this same action.",
+      "Icon": "images/action",
+      "PropertyInspectorPath": "pi/slot.html",
+      "States": [{ "Image": "images/key", "TitleAlignment": "middle", "FontSize": "9" }],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false
+    }
+  ]
+}
