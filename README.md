@@ -1,16 +1,28 @@
-<img src="assets/brand/plugin.svg" width="72" alt="">
+<p align="center">
+  <img src="assets/brand/plugin.svg" width="112" height="112" alt="">
+</p>
 
-# OpenDeck
+<h1 align="center">OpenDeck</h1>
 
-Glanceable keys for FIFINE and StreamDock control decks on macOS: coding agents,
-usage limits, the next meeting, quick notes and timers. Everything is driven by
-one config file, so you and your coding agent can change the deck without the
-deck app's editor.
+<p align="center">Turn your FIFINE or StreamDock keys into live widgets on macOS.</p>
 
-![A 5 by 3 deck with made-up data. Nine keys stay with the deck app, six are drawn by OpenDeck.](docs/preview.png)
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="docs/widgets.md">Widgets</a> ·
+  <a href="examples/config.json">Example config</a>
+</p>
 
-OpenDeck runs as a plugin inside the official deck app. Your existing keys and
-profiles stay as they are.
+<p align="center">
+  <img src="docs/deck.webp" width="840" alt="A 5×3 deck with nine shortcut keys and six live widgets for a meeting, coding agents, usage limits, notes, visitor counts and a timer.">
+</p>
+
+In this [demo layout](docs/preview.png), two coding agents are working and one
+is waiting for you. Tap **Agents** to see which task needs your input. The nine
+shortcut keys stay available while you browse the details.
+
+OpenDeck runs as a plugin inside the official deck app. You or your coding
+agent can change the widgets in [one JSON file](examples/config.json) without
+opening the deck editor. Your existing profiles stay intact.
 
 > [!NOTE]
 > This is an early version. It was written for the FIFINE Control Deck D6 Pro

@@ -1,7 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
-  <rect width="72" height="72" rx="16" fill="#000000"/>
-  <rect x="12" y="12" width="31" height="14" rx="3.5" fill="#F6F2E9"/>
-  <rect x="46" y="12" width="14" height="31" rx="3.5" fill="#4FD3E6"/>
-  <rect x="29" y="46" width="31" height="14" rx="3.5" fill="#F6F2E9"/>
-  <rect x="12" y="29" width="14" height="31" rx="3.5" fill="#F6F2E9"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="case" x2="0" y2="1">
+      <stop stop-color="#FFE18A"/>
+      <stop offset=".16" stop-color="#FFCA45"/>
+      <stop offset="1" stop-color="#FFA51D"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2=".85" y2="1">
+      <stop stop-color="#273448"/>
+      <stop offset=".47" stop-color="#182131"/>
+      <stop offset=".48" stop-color="#101828"/>
+      <stop offset="1" stop-color="#0A0F1B"/>
+    </linearGradient>
+    <linearGradient id="cap" x2="0" y2="1">
+      <stop stop-color="#38455B"/>
+      <stop offset="1" stop-color="#18202E"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="1" y="4" width="94" height="88" rx="22" fill="#111521"/>
+  <rect x="4" y="7" width="88" height="82" rx="19" fill="#D06B0C"/>
+  <rect x="4" y="7" width="88" height="77" rx="19" fill="url(#case)"/>
+  <rect x="11" y="14" width="74" height="38" rx="13" fill="url(#glass)" stroke="#101420" stroke-width="2"/>
+  <g fill="#69F2FF">
+    <rect x="29" y="24" width="7" height="14" rx="3.5"/>
+    <rect x="60" y="24" width="7" height="14" rx="3.5"/>
+    <path d="M42 38Q48 45 54 38" fill="none" stroke="#69F2FF" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <path d="M24 40H28M68 40H72" stroke="#FF8069" stroke-width="3" stroke-linecap="round"/>
+
+  <g fill="#0D111C">
+    <rect x="11" y="57" width="22" height="23" rx="6"/>
+    <rect x="37" y="57" width="22" height="23" rx="6"/>
+    <rect x="63" y="57" width="22" height="23" rx="6"/>
+  </g>
+  <g fill="url(#cap)" stroke="#0D111C" stroke-width="2">
+    <rect x="12" y="57" width="20" height="19" rx="5"/>
+    <rect x="38" y="57" width="20" height="19" rx="5"/>
+    <rect x="64" y="57" width="20" height="19" rx="5"/>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 63L21 66.5 17 70M23 70H27" stroke="#74F2F5" stroke-width="2.4"/>
+    <path d="M49 60L43 68H48L47 73 53 65H48Z" fill="#FFD15A" stroke="#FFD15A" stroke-width="1.3"/>
+    <path d="M70 68V71M74 65V71M78 62V71" stroke="#CDBDFF" stroke-width="2.5"/>
+  </g>
 </svg>
